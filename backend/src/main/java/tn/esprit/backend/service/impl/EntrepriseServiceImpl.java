@@ -31,7 +31,12 @@ public class EntrepriseServiceImpl implements IEntrepriseService {
 
     @Override
     public Entreprise getEntrepriseById(Long id) {
-        return entrepriseRepository.findById(id).orElse(null);
+        Entreprise entreprise = entrepriseRepository.findById(id).orElse(null);
+        if (entreprise == null) {
+            // BUG VOLONTAIRE (bonus atelier 6) : entreprise est null ici -> NullPointerException
+            System.out.println("Entreprise introuvable : " + entreprise.getNom());
+        }
+        return entreprise;
     }
 
     @Override
