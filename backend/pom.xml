@@ -76,6 +76,16 @@
     </dependencies>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Scanner SonarQube pour Maven : permet la commande "mvn sonar:sonar" -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>5.9.0.7382</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <!-- JaCoCo : mesure de la couverture des tests, lue par SonarQube -->
             <plugin>
