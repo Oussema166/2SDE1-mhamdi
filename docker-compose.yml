@@ -1,0 +1,47 @@
+# Projet DevOps - Livraison continue : MySQL + backend Spring Boot + frontend Angular
+name: projet-devops
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: projet-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: projet_db
+    volumes:
+      - projet-mysql-data:/var/lib/mysql
+    networks: [projet-net]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    # Image : nomprenom-classe-nomprojet (Docker impose des minuscules)
+    image: ${REGISTRY:-localhost:5001}/oussemamhamdi-2sde1-gestionprojets:${TAG:-latest}
+    container_name: projet-backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/projet_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    ports: ["8089:8089"]
+    depends_on:
+      mysql: { condition: service_healthy }
+    networks: [projet-net]
+
+  frontend:
+    image: ${REGISTRY:-localhost:5001}/oussemamhamdi-2sde1-gestionprojets-frontend:${TAG:-latest}
+    container_name: projet-frontend
+    restart: unless-stopped
+    ports: ["4200:80"]
+    depends_on: [backend]
+    networks: [projet-net]
+
+volumes:
+  projet-mysql-data:
+
+networks:
+  projet-net:
