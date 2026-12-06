@@ -1,0 +1,55 @@
+name: gestion-projets
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: gestion_projets_db
+    volumes:
+      - mysql-data:/var/lib/mysql          # volume persistant
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: backend-app:latest
+    build: ./backend
+    container_name: backend-app
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/gestion_projets_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    ports:
+      - "8089:8089"
+    depends_on:
+      mysql:
+        condition: service_healthy        # le backend attend que MySQL soit pret
+    networks:
+      - app-network
+
+  frontend:
+    image: frontend-app:latest
+    build: ./frontend
+    container_name: frontend-app
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend                           # le frontend demarre apres le backend
+    networks:
+      - app-network
+
+volumes:
+  mysql-data:
+
+networks:
+  app-network:
+    driver: bridge
