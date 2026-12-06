@@ -1,0 +1,24 @@
+# Prometheus - Projet DevOps (Oussema Mhamdi - 2SDE1)
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Jenkins (plugin Prometheus) : builds, durees, executeurs...
+  - job_name: jenkins
+    metrics_path: /prometheus/
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+
+  # Machine virtuelle : CPU, RAM, disque, reseau
+  - job_name: node-exporter
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # Conteneurs Docker (projet-backend, projet-mysql, sonarqube...) : CPU, memoire, reseau
+  - job_name: cadvisor
+    static_configs:
+      - targets: ['cadvisor:8080']
