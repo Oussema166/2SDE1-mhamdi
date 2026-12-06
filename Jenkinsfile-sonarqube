@@ -1,0 +1,52 @@
+// Atelier 6 - Job Jenkins "Pipeline-SonarQube" (copie du script saisi dans le job)
+pipeline {
+    agent any
+
+    stages {
+        stage('GIT') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Oussema166/2SDE1-mhamdi.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('backend') { sh 'mvn -B clean compile' }
+            }
+        }
+
+        stage('Tests') {
+            steps {
+                // les tests produisent aussi le rapport de couverture JaCoCo (target/site/jacoco/jacoco.xml)
+                dir('backend') { sh 'mvn -B test' }
+            }
+            post { always { junit 'backend/target/surefire-reports/*.xml' } }
+        }
+
+        stage('SonarQube') {
+            steps {
+                // 'SonarQube' = nom du serveur declare dans Administrer Jenkins -> System.
+                // withSonarQubeEnv injecte l'URL et le token (credential sonar-token).
+                withSonarQubeEnv('SonarQube') {
+                    dir('backend') { sh 'mvn -B sonar:sonar' }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                // SonarQube previent Jenkins via le webhook /sonarqube-webhook/
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Package') {
+            steps {
+                dir('backend') { sh 'mvn -B package -DskipTests' }
+                archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true
+            }
+        }
+    }
+}
