@@ -1,4 +1,4 @@
-// Atelier 4 - Pipeline CD : Build & Test -> Docker Build -> Docker Push (Nexus)
+// Atelier 4 - Pipeline CD : Build & Test -> Docker Build -> Docker Push (registre prive)
 //            -> Deploiement MySQL -> Deploiement backend-app -> Verification
 pipeline {
     agent any
