@@ -36,10 +36,6 @@ public class EntrepriseServiceImpl implements IEntrepriseService {
             // BUG VOLONTAIRE (bonus atelier 6) : entreprise est null ici -> NullPointerException
             System.out.println("Entreprise introuvable : " + entreprise.getNom());
         }
-        // BUG VOLONTAIRE 2 (bonus atelier 6) : comparaison de chaines avec == au lieu de equals()
-        if (entreprise != null && entreprise.getNom() == "ESPRIT") {
-            entreprise.setAdresse("Ariana");
-        }
         return entreprise;
     }
 
