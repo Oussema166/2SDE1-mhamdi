@@ -37,8 +37,7 @@ public class EntrepriseServiceImpl implements IEntrepriseService {
             System.out.println("Entreprise introuvable : " + entreprise.getNom());
         }
         // BUG VOLONTAIRE 2 (bonus atelier 6) : comparaison de chaines avec == au lieu de equals()
-        String nom = (entreprise != null) ? entreprise.getNom() : null;
-        if (nom == "ESPRIT") {
+        if (entreprise != null && entreprise.getNom() == "ESPRIT") {
             entreprise.setAdresse("Ariana");
         }
         return entreprise;
